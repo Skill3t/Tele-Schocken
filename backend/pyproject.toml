@@ -45,7 +45,7 @@ sphinxcontrib-httpdomain = "^1.8.1"
 
 [tool.poetry.group.dev.dependencies]
 pip-audit = "^2.10.1"
-filelock = ">=4.2.1"
+filelock = ">=4.3.0"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
