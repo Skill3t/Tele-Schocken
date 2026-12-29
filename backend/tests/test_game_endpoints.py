@@ -248,6 +248,28 @@ def test_pull_up_dice_cup(client, started_game):
     assert get_game(gid).message is None
 
 
+def test_cover_dice_keeps_set_aside_dice_visible(client, started_game):
+    gid, (admin_id, bob_id, carl_id) = started_game
+    roll(client, gid, admin_id)
+    roll(client, gid, admin_id, {'dice1': True, 'dice2': False, 'dice3': True})
+    url = '/api/game/{}/user/{}/visible'.format(gid, admin_id)
+    client.post(url, json={'visible': True})
+    response = client.post(url, json={'visible': False})
+    assert response.status_code == 201
+    assert response.get_json()['Dice_Visible'] == [False, True, False]
+    admin = get_user(admin_id)
+    assert (admin.dice1_visible, admin.dice2_visible, admin.dice3_visible) == (False, True, False)
+
+
+def test_cover_dice_hides_all_dice_in_cup(client, started_game):
+    gid, (admin_id, bob_id, carl_id) = started_game
+    roll(client, gid, admin_id)
+    url = '/api/game/{}/user/{}/visible'.format(gid, admin_id)
+    client.post(url, json={'visible': True})
+    response = client.post(url, json={'visible': False})
+    assert response.get_json()['Dice_Visible'] == [False, False, False]
+
+
 def test_all_dice_cups_up_waits_for_chips(client, started_game):
     gid, users = started_game
     for uid in users:

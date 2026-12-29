@@ -113,16 +113,28 @@ class User(db.Model):
     game_id = db.Column(db.Integer, db.ForeignKey('game.id'))
     dice1 = db.Column(db.Integer)
     dice1_visible = db.Column(db.Boolean(), default=False)
+    dice1_in_cup = db.Column(db.Boolean(), default=True)  # False = set aside in the last roll
     dice2 = db.Column(db.Integer)
     dice2_visible = db.Column(db.Boolean(), default=False)
+    dice2_in_cup = db.Column(db.Boolean(), default=True)  # False = set aside in the last roll
     dice3 = db.Column(db.Integer)
     dice3_visible = db.Column(db.Boolean(), default=False)
+    dice3_in_cup = db.Column(db.Boolean(), default=True)  # False = set aside in the last roll
     number_dice = db.Column(db.Integer)  # Max Value = 3
     halfcount = db.Column(db.Integer)
     finalcount = db.Column(db.Integer)
 
     def user_name(self):
         return Markup(self.name)
+
+    def cover_dice(self):
+        """
+        Put the cup back over the dice. Dice set aside in the last roll are not under the cup and stay visible
+        """
+        rolled = bool(self.number_dice)
+        self.dice1_visible = rolled and self.dice1_in_cup is False
+        self.dice2_visible = rolled and self.dice2_in_cup is False
+        self.dice3_visible = rolled and self.dice3_in_cup is False
 
     def to_dict(self):
         dice = []

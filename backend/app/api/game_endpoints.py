@@ -276,9 +276,13 @@ def pull_up_dice_cup(gid, uid):
     if 'visible' in data:
         escapedvisible = str(escape(data['visible']))
         val = escapedvisible.lower() in ['true', '1']
-        user.dice1_visible = val
-        user.dice2_visible = val
-        user.dice3_visible = val
+        if val:
+            user.dice1_visible = True
+            user.dice2_visible = True
+            user.dice3_visible = True
+        else:
+            user.cover_dice()
+        dice_visible = [user.dice1_visible, user.dice2_visible, user.dice3_visible]
         db.session.add(user)
         db.session.commit()
         allvisible = True
@@ -289,7 +293,7 @@ def pull_up_dice_cup(gid, uid):
             game.message = "Warten auf Vergabe der Chips!"
             db.session.add(game)
             db.session.commit()
-        response = jsonify(Message='Hat geklappt!')
+        response = jsonify(Message='Hat geklappt!', Dice_Visible=dice_visible)
         response.status_code = 201
         emit('reload_game', game.to_dict(), room=gid, namespace='/game')
         return response
@@ -561,29 +565,38 @@ def roll_dice(gid, uid):
                 if escapeddice1.lower() in ['true', '1']:
                     user.dice1 = randint(1, 6)
                     user.dice1_visible = False
+                    user.dice1_in_cup = True
                 else:
                     user.dice1_visible = True
+                    user.dice1_in_cup = False
             else:
                 user.dice1_visible = True
+                user.dice1_in_cup = False
             if 'dice2' in data:
                 escapeddice2 = str(escape(data['dice2']))
                 if escapeddice2.lower() in ['true', '1']:
                     user.dice2 = randint(1, 6)
                     user.dice2_visible = False
+                    user.dice2_in_cup = True
                 else:
                     user.dice2_visible = True
+                    user.dice2_in_cup = False
             else:
                 user.dice2_visible = True
+                user.dice2_in_cup = False
 
             if 'dice3' in data:
                 escapeddice3 = str(escape(data['dice3']))
                 if escapeddice3.lower() in ['true', '1']:
                     user.dice3 = randint(1, 6)
                     user.dice3_visible = False
+                    user.dice3_in_cup = True
                 else:
                     user.dice3_visible = True
+                    user.dice3_in_cup = False
             else:
                 user.dice3_visible = True
+                user.dice3_in_cup = False
         else:
             response = jsonify(Message='Du bist nicht dran!')
             response.status_code = 400
