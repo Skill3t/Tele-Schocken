@@ -322,16 +322,18 @@ function pulldown(){
   var dice1_v = document.getElementById('dice1_v');
   var dice2_v = document.getElementById('dice2_v');
   var dice3_v = document.getElementById('dice3_v');
-  dice1_v.style.display = "none";
-  dice2_v.style.display = "none";
-  dice3_v.style.display = "none";
   var xhttp = new XMLHttpRequest();
   xhttp.open("POST", "/api/game/"+gameid+"/user/"+id+"/visible");
   xhttp.setRequestHeader("Content-Type", "application/json");
   xhttp.onreadystatechange = function() {
     if (xhttp.readyState == XMLHttpRequest.DONE) {
       var res=JSON.parse(xhttp.responseText);
-      if (xhttp.status != 201){
+      if (xhttp.status == 201){
+        // dice set aside in the last roll are not under the cup and stay visible
+        dice1_v.style.display = res.Dice_Visible[0] ? "block" : "none";
+        dice2_v.style.display = res.Dice_Visible[1] ? "block" : "none";
+        dice3_v.style.display = res.Dice_Visible[2] ? "block" : "none";
+      }else{
         alert(''+res.Message);
       }
     }
